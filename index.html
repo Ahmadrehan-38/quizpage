@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontend Mastery Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0c0f14;
+    --bg2: #141820;
+    --card: #1a1f2e;
+    --card-hover: #222840;
+    --border: #2a3040;
+    --fg: #e8eaf0;
+    --muted: #6b7394;
+    --accent: #00e5a0;
+    --accent-dim: rgba(0,229,160,0.12);
+    --accent-glow: rgba(0,229,160,0.25);
+    --danger: #ff4d6a;
+    --danger-dim: rgba(255,77,106,0.12);
+    --warn: #ffb84d;
+    --warn-dim: rgba(255,184,77,0.12);
+    --js: #f0db4f;
+    --html: #e44d26;
+    --css: #2965f1;
+    --radius: 12px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  .bg-layer {
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 600px 400px at 10% 20%, rgba(0,229,160,0.06), transparent),
+      radial-gradient(ellipse 500px 500px at 90% 80%, rgba(41,101,241,0.06), transparent),
+      radial-gradient(ellipse 400px 300px at 50% 50%, rgba(240,219,79,0.03), transparent);
+  }
+
+  .grain {
+    position: fixed; inset:0; z-index:0; pointer-events:none; opacity:0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    position: relative; z-index:1;
+    max-width: 860px; margin: 0 auto; padding: 24px 20px;
+  }
+
+  /* Header */
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 28px; margin-bottom: 24px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #00b87a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--bg); font-weight: 700;
+  }
+
+  .logo-text {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-stats {
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 99px;
+    background: var(--bg2); border: 1px solid var(--border);
+    font-size: 14px; font-weight: 500;
+    transition: all 0.3s;
+  }
+
+  .stat-pill i { font-size: 14px; }
+
+  .stat-pill.timer { color: var(--accent); }
+  .stat-pill.timer.warning { color: var(--warn); border-color: var(--warn); background: var(--warn-dim); }
+  .stat-pill.timer.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-dim); animation: pulse-danger 1s infinite; }
+
+  @keyframes pulse-danger {
+    0%, 100% { opacity:1; }
+    50% { opacity:0.7; }
+  }
+
+  .stat-pill.progress-pill { color: var(--muted); }
+  .stat-pill.progress-pill .done { color: var(--accent); }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    height: 6px; background: var(--bg2); border-radius: 99px;
+    margin-bottom: 24px; overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #00b87a);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* Question navigation grid */
+  .nav-grid-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 24px;
+  }
+
+  .nav-grid-title {
+    font-size: 13px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px;
+  }
+
+  .nav-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(40px,1fr));
+    gap: 6px;
+  }
+
+  .nav-btn {
+    width: 100%; aspect-ratio:1; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg2); color: var(--muted);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; display:flex; align-items:center; justify-content:center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--fg); }
+
+  .nav-btn.current {
+    background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+  }
+
+  .nav-btn.answered {
+    background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.3); color: var(--accent);
+  }
+
+  .nav-btn.flagged::after {
+    content:''; position:absolute; top:3px; right:3px;
+    width:6px; height:6px; border-radius:50%; background:var(--warn);
+  }
+
+  .nav-btn { position: relative; }
+
+  /* Question card */
+  .question-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px 28px;
+    animation: fadeSlide 0.35s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity:0; transform:translateY(12px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .q-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+  }
+
+  .q-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 99px; font-size: 12px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+  }
+
+  .q-badge.js { background: rgba(240,219,79,0.12); color: var(--js); }
+  .q-badge.html { background: rgba(228,77,38,0.12); color: var(--html); }
+  .q-badge.css { background: rgba(41,101,241,0.12); color: var(--css); }
+
+  .q-number {
+    font-size: 13px; color: var(--muted); font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .q-text {
+    font-size: 19px; font-weight: 600; line-height: 1.55;
+    margin-bottom: 24px; letter-spacing: -0.2px;
+  }
+
+  /* Code blocks in questions */
+  .q-code {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px; margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13.5px;
+    line-height: 1.6; color: #c8cce0; overflow-x: auto;
+    white-space: pre;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; border-radius: 10px;
+    background: var(--bg2); border: 1.5px solid var(--border);
+    cursor: pointer; transition: all 0.2s; text-align: left;
+    font-size: 15px; color: var(--fg); font-family: inherit;
+    font-weight: 400; line-height: 1.5;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent); background: var(--accent-dim);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent); background: var(--accent-dim);
+    color: var(--accent); font-weight: 500;
+  }
+
+  .option-letter {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--card); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 13px;
+    flex-shrink:0; transition: all 0.2s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent); color: var(--bg);
+  }
+
+  /* Bottom controls */
+  .q-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 28px; flex-wrap: wrap; gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 10px; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+  }
+
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--fg); color: var(--fg); }
+
+  .btn-primary {
+    background: var(--accent); color: var(--bg);
+  }
+  .btn-primary:hover { background: #00cc8e; transform: translateY(-1px); }
+
+  .btn-flag {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); font-size: 13px; padding: 10px 18px;
+  }
+  .btn-flag.flagged { border-color: var(--warn); color: var(--warn); background: var(--warn-dim); }
+
+  .btn-danger {
+    background: var(--danger); color: #fff;
+  }
+  .btn-danger:hover { background: #e6435d; }
+
+  /* Start screen */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .start-screen {
+    text-align: center; padding: 80px 20px;
+  }
+
+  .start-icon {
+    width: 80px; height: 80px; border-radius: 20px; margin: 0 auto 28px;
+    background: linear-gradient(135deg, var(--accent), #00b87a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; color: var(--bg);
+  }
+
+  .start-title {
+    font-size: 42px; font-weight: 700; letter-spacing: -1.5px;
+    margin-bottom: 12px;
+  }
+
+  .start-title span { color: var(--accent); }
+
+  .start-sub {
+    font-size: 17px; color: var(--muted); max-width: 500px;
+    margin: 0 auto 40px; line-height: 1.6;
+  }
+
+  .start-info {
+    display: flex; justify-content: center; gap: 32px;
+    margin-bottom: 40px; flex-wrap: wrap;
+  }
+
+  .start-info-item {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+
+  .start-info-item .val {
+    font-size: 28px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .start-info-item .label {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); font-weight: 600;
+  }
+
+  .start-info-item:nth-child(1) .val { color: var(--accent); }
+  .start-info-item:nth-child(2) .val { color: var(--js); }
+  .start-info-item:nth-child(3) .val { color: var(--html); }
+  .start-info-item:nth-child(4) .val { color: var(--css); }
+
+  /* Results screen */
+  .results-screen { padding: 40px 0; }
+
+  .results-hero {
+    text-align: center; margin-bottom: 40px;
+  }
+
+  .score-ring {
+    width: 160px; height: 160px; margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring .ring-bg {
+    fill: none; stroke: var(--border); stroke-width: 8;
+  }
+
+  .score-ring .ring-fill {
+    fill: none; stroke: var(--accent); stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .score-ring .score-text {
+    position: absolute; inset:0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .score-text .big {
+    font-size: 40px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .score-text .small { font-size: 13px; color: var(--muted); }
+
+  .results-title {
+    font-size: 28px; font-weight: 700; margin-bottom: 8px;
+  }
+
+  .results-sub { color: var(--muted); font-size: 15px; }
+
+  .category-breakdown {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+
+  .cat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+
+  .cat-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .cat-label {
+    font-size: 13px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cat-label.js { color: var(--js); }
+  .cat-label.html { color: var(--html); }
+  .cat-label.css { color: var(--css); }
+
+  .cat-score {
+    font-size: 22px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .cat-bar {
+    height: 6px; background: var(--bg2); border-radius: 99px; overflow: hidden;
+  }
+
+  .cat-bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .cat-bar-fill.js { background: var(--js); }
+  .cat-bar-fill.html { background: var(--html); }
+  .cat-bar-fill.css { background: var(--css); }
+
+  /* Review list */
+  .review-toggle {
+    width: 100%; padding: 16px; background: var(--card);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--fg); font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-bottom: 16px; font-family: inherit;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.2s;
+  }
+
+  .review-toggle:hover { border-color: var(--accent); }
+
+  .review-list { display: none; }
+  .review-list.open { display: block; }
+
+  .review-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+  }
+
+  .review-item.correct { border-left: 4px solid var(--accent); }
+  .review-item.wrong { border-left: 4px solid var(--danger); }
+
+  .review-q {
+    font-size: 14px; font-weight: 600; margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .review-ans {
+    font-size: 13px; line-height: 1.7;
+  }
+
+  .review-ans .your-ans { color: var(--danger); }
+  .review-ans .correct-ans { color: var(--accent); }
+  .review-ans .your-ans.match { color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    padding: 14px 28px; border-radius: 10px; background: var(--card);
+    border: 1px solid var(--border); color: var(--fg);
+    font-size: 14px; font-weight: 500; z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Confirm modal */
+  .modal-overlay {
+    position: fixed; inset:0; background: rgba(0,0,0,0.7);
+    z-index: 100; display: none; align-items: center; justify-content: center;
+    padding: 20px; backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; max-width: 420px;
+    width: 100%; text-align: center;
+    animation: fadeSlide 0.3s ease;
+  }
+
+  .modal-box h3 { font-size: 20px; margin-bottom: 10px; }
+  .modal-box p { color: var(--muted); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .start-title { font-size: 28px; }
+    .q-text { font-size: 16px; }
+    .question-card { padding: 24px 18px; }
+    .quiz-header { padding: 16px; }
+    .option-btn { padding: 14px 16px; font-size: 14px; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="grain"></div>
+
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="startScreen" class="screen active">
+    <div class="start-screen">
+      <div class="start-icon"><i class="fas fa-code"></i></div>
+      <h1 class="start-title">Frontend <span>Mastery</span> Quiz</h1>
+      <p class="start-sub">Test your knowledge across JavaScript, HTML, and CSS with 50 curated questions. You have 60 minutes — choose wisely.</p>
+      <div class="start-info">
+        <div class="start-info-item">
+          <span class="val">50</span>
+          <span class="label">Questions</span>
+        </div>
+        <div class="start-info-item">
+          <span class="val">20</span>
+          <span class="label">JavaScript</span>
+        </div>
+        <div class="start-info-item">
+          <span class="val">15</span>
+          <span class="label">HTML</span>
+        </div>
+        <div class="start-info-item">
+          <span class="val">15</span>
+          <span class="label">CSS</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()" style="font-size:16px; padding:16px 40px;">
+        <i class="fas fa-play"></i> Start Quiz
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="screen">
+    <header class="quiz-header">
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-code"></i></div>
+        <div class="logo-text">Frontend<span>Mastery</span></div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill progress-pill">
+          <i class="fas fa-check-circle"></i>
+          <span><span class="done" id="answeredCount">0</span>/50</span>
+        </div>
+        <div class="stat-pill timer" id="timerPill">
+          <i class="fas fa-clock"></i>
+          <span id="timerDisplay">60:00</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <div class="nav-grid-wrap">
+      <div class="nav-grid-title">Question Navigator</div>
+      <div class="nav-grid" id="navGrid"></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="q-controls">
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" id="prevBtn" onclick="prevQuestion()">
+          <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-flag" id="flagBtn" onclick="toggleFlag()">
+          <i class="fas fa-flag"></i> Flag
+        </button>
+        <button class="btn btn-danger" onclick="confirmSubmit()">
+          <i class="fas fa-paper-plane"></i> Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen" class="screen">
+    <div class="results-screen">
+      <div class="results-hero">
+        <div class="score-ring">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle class="ring-bg" cx="80" cy="80" r="68"/>
+            <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="68"
+              stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
+          </svg>
+          <div class="score-text">
+            <span class="big" id="scoreBig">0</span>
+            <span class="small">out of 50</span>
+          </div>
+        </div>
+        <h2 class="results-title" id="resultsTitle">Great Job!</h2>
+        <p class="results-sub" id="resultsSub">You've completed the quiz.</p>
+      </div>
+
+      <div class="category-breakdown" id="catBreakdown"></div>
+
+      <button class="review-toggle" onclick="toggleReview()">
+        <span><i class="fas fa-list"></i> Review All Answers</span>
+        <i class="fas fa-chevron-down" id="reviewChevron"></i>
+      </button>
+
+      <div class="review-list" id="reviewList"></div>
+
+      <div style="text-align:center; margin-top:24px;">
+        <button class="btn btn-primary" onclick="restartQuiz()" style="font-size:15px; padding:14px 36px;">
+          <i class="fas fa-redo"></i> Retake Quiz
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3>Submit Quiz?</h3>
+    <p id="modalMsg">You have answered <strong>0</strong> out of 50 questions. Unanswered questions will be marked as incorrect. Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="submitQuiz()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUESTIONS DATABASE =====
+const questions = [
+  // --- JAVASCRIPT (20) ---
+  {
+    category: "js",
+    question: "What is the output of <code>typeof null</code> in JavaScript?",
+    options: ["'null'", "'undefined'", "'object'", "'boolean'"],
+    answer: 2
+  },
+  {
+    category: "js",
+    question: "Which method converts a JSON string into a JavaScript object?",
+    options: ["JSON.stringify()", "JSON.parse()", "JSON.convert()", "JSON.objectify()"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What does the <code>===</code> operator check?",
+    options: ["Value only", "Type only", "Value and type", "Reference only"],
+    answer: 2
+  },
+  {
+    category: "js",
+    question: "What is the output of this code?",
+    code: "console.log(0.1 + 0.2 === 0.3);",
+    options: ["true", "false", "undefined", "Error"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "Which keyword declares a block-scoped variable that can be reassigned?",
+    options: ["var", "let", "const", "static"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What does <code>Array.prototype.forEach()</code> return?",
+    options: ["A new array", "undefined", "The original array", "A boolean"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What is a closure in JavaScript?",
+    options: [
+      "A function that has no return value",
+      "A function that returns another function with access to its outer scope",
+      "A way to close browser windows",
+      "A method to end a loop"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What does <code>'use strict'</code> do?",
+    options: [
+      "Enables strict typing",
+      "Prevents silent errors by throwing exceptions",
+      "Disables ES6 features",
+      "Makes code run faster"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What is the output of this code?",
+    code: "console.log(typeof NaN);",
+    options: ["'NaN'", "'undefined'", "'number'", "'string'"],
+    answer: 2
+  },
+  {
+    category: "js",
+    question: "Which of these is NOT a falsy value in JavaScript?",
+    options: ["0", "''", "'false'", "null"],
+    answer: 2
+  },
+  {
+    category: "js",
+    question: "What does the <code>??</code> (nullish coalescing) operator return?",
+    options: [
+      "The left operand if it's falsy",
+      "The right operand if the left is null or undefined",
+      "The right operand if the left is falsy",
+      "Always the right operand"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What is the output of this code?",
+    code: "let a = [1, 2, 3];\nlet b = a;\nb.push(4);\nconsole.log(a.length);",
+    options: ["3", "4", "undefined", "Error"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "Which method creates a new array with results of calling a function on every element?",
+    options: [".forEach()", ".filter()", ".map()", ".reduce()"],
+    answer: 2
+  },
+  {
+    category: "js",
+    question: "What is event bubbling?",
+    options: [
+      "The event triggers only on the target element",
+      "The event propagates from the target element up to the root",
+      "The event propagates from the root down to the target",
+      "Events are delayed in a queue"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What does <code>Promise.all()</code> return when one promise rejects?",
+    options: [
+      "An array of results",
+      "A rejected promise with the reason of the first rejected promise",
+      "undefined",
+      "It waits for all promises and ignores rejections"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What is the output of this code?",
+    code: "console.log('5' - 3);",
+    options: ["'53'", "2", "'2'", "NaN"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "Which statement about <code>async/await</code> is correct?",
+    options: [
+      "await can be used at the top level of any function",
+      "async functions always return a promise",
+      "await pauses the entire JavaScript engine",
+      "async/await replaces all need for promises"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What does <code>Object.freeze()</code> do?",
+    options: [
+      "Deletes all properties of an object",
+      "Prevents new properties from being added and existing properties from being modified",
+      "Converts object to JSON",
+      "Clones an object deeply"
+    ],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "What is the output of this code?",
+    code: "function test() {\n  console.log(a);\n  var a = 5;\n}\ntest();",
+    options: ["5", "undefined", "ReferenceError", "null"],
+    answer: 1
+  },
+  {
+    category: "js",
+    question: "Which method removes the first element of an array and returns it?",
+    options: [".pop()", ".shift()", ".splice()", ".unshift()"],
+    answer: 1
+  },
+
+  // --- HTML (15) ---
+  {
+    category: "html",
+    question: "Which HTML element is used for the largest heading?",
+    options: ["<heading>", "<h6>", "<h1>", "<head>"],
+    answer: 2
+  },
+  {
+    category: "html",
+    question: "What does the <code>&lt;meta charset='UTF-8'&gt;</code> tag define?",
+    options: [
+      "The page title",
+      "The character encoding for the document",
+      "A meta description for SEO",
+      "The viewport settings"
+    ],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "Which attribute specifies an alternate text for an image?",
+    options: ["title", "src", "alt", "href"],
+    answer: 2
+  },
+  {
+    category: "html",
+    question: "What is the purpose of the <code>&lt;datalist&gt;</code> element?",
+    options: [
+      "Defines a dropdown menu",
+      "Provides autocomplete options for an input field",
+      "Creates a data table",
+      "Stores data locally"
+    ],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "Which HTML5 element is used for self-contained content like blog posts?",
+    options: ["<section>", "<div>", "<article>", "<aside>"],
+    answer: 2
+  },
+  {
+    category: "html",
+    question: "What does the <code>defer</code> attribute on a script tag do?",
+    options: [
+      "Loads the script asynchronously",
+      "Delays script execution until the document is parsed",
+      "Prevents the script from running",
+      "Makes the script run in a web worker"
+    ],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "Which input type validates email format automatically?",
+    options: ["type='text'", "type='email'", "type='url'", "type='validate'"],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "What is the correct HTML for creating a checkbox?",
+    options: [
+      "<input type='check'>",
+      "<checkbox>",
+      "<input type='checkbox'>",
+      "<input type='toggle'>"
+    ],
+    answer: 2
+  },
+  {
+    category: "html",
+    question: "Which element represents navigation links?",
+    options: ["<navigation>", "<nav>", "<links>", "<menu>"],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "What does the <code>target='_blank'</code> attribute on an anchor tag do?",
+    options: [
+      "Opens the link in the same frame",
+      "Opens the link in a new tab or window",
+      "Downloads the linked resource",
+      "Disables the link"
+    ],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "Which attribute makes a form input mandatory?",
+    options: ["mandatory", "needed", "required", "must"],
+    answer: 2
+  },
+  {
+    category: "html",
+    question: "What is the purpose of the <code>&lt;template&gt;</code> tag?",
+    options: [
+      "Defines a design template for the page",
+      "Holds content that is not rendered on page load but can be cloned with JS",
+      "Creates a skeleton screen",
+      "Links an external HTML template"
+    ],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "Which HTML element defines the visible page title in the browser tab?",
+    options: ["<header>", "<title>", "<meta>", "<heading>"],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "What is the difference between <code>&lt;section&gt;</code> and <code>&lt;div&gt;</code>?",
+    options: [
+      "They are identical",
+      "<section> has semantic meaning while <div> does not",
+      "<div> is for inline content only",
+      "<section> is deprecated in HTML5"
+    ],
+    answer: 1
+  },
+  {
+    category: "html",
+    question: "Which attribute links a <code>&lt;label&gt;</code> to a form control?",
+    options: ["for", "id", "name", "link"],
+    answer: 0
+  },
+
+  // --- CSS (15) ---
+  {
+    category: "css",
+    question: "Which CSS property creates space inside an element, between content and border?",
+    options: ["margin", "padding", "border-spacing", "gap"],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "What is the default value of the <code>position</code> property?",
+    options: ["relative", "absolute", "static", "initial"],
+    answer: 2
+  },
+  {
+    category: "css",
+    question: "Which property is used to change the stacking order of overlapping elements?",
+    options: ["order", "z-index", "stack", "layer"],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "What does <code>display: flex</code> do?",
+    options: [
+      "Makes an element invisible",
+      "Creates a block-level flex container",
+      "Sets the element width to full",
+      "Makes the element float"
+    ],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "Which unit is relative to the viewport width?",
+    options: ["em", "rem", "vw", "px"],
+    answer: 2
+  },
+  {
+    category: "css",
+    question: "What does <code>box-sizing: border-box</code> ensure?",
+    options: [
+      "Padding and border are included in the element's total width and height",
+      "The element has no margin",
+      "The element floats left",
+      "Border is drawn outside the element"
+    ],
+    answer: 0
+  },
+  {
+    category: "css",
+    question: "Which pseudo-element selects the first line of a text block?",
+    options: ["::first-child", "::first-letter", "::first-line", "::before"],
+    answer: 2
+  },
+  {
+    category: "css",
+    question: "What is the specificity order from lowest to highest?",
+    options: [
+      "ID, class, element",
+      "Element, class, ID",
+      "Class, element, ID",
+      "ID, element, class"
+    ],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "Which property creates rounded corners?",
+    options: ["border-style", "border-radius", "border-corner", "corner-radius"],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "What does <code>overflow: hidden</code> do?",
+    options: [
+      "Hides the element entirely",
+      "Clips content that overflows and hides scrollbars",
+      "Adds a scrollbar",
+      "Makes text transparent"
+    ],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "Which CSS function allows calculations for property values?",
+    options: ["compute()", "calc()", "math()", "evaluate()"],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "What does <code>align-items: center</code> do in a flex container?",
+    options: [
+      "Centers items along the main axis",
+      "Centers items along the cross axis",
+      "Centers items on both axes",
+      "Adds spacing between items"
+    ],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "Which media query targets screens with a width of 768px or less?",
+    options: [
+      "@media (min-width: 768px)",
+      "@media (width: 768px)",
+      "@media (max-width: 768px)",
+      "@media screen(768px)"
+    ],
+    answer: 2
+  },
+  {
+    category: "css",
+    question: "What does <code>position: sticky</code> do?",
+    options: [
+      "Fixes the element at the top of the page always",
+      "Toggles between relative and fixed based on scroll position",
+      "Makes the element unmovable by JavaScript",
+      "Glues two elements together"
+    ],
+    answer: 1
+  },
+  {
+    category: "css",
+    question: "Which property sets the space between flex items along the main axis?",
+    options: ["align-content", "gap", "justify-content", "spacing"],
+    answer: 1
+  }
+];
+
+// ===== STATE =====
+let currentQ = 0;
+let answers = new Array(50).fill(-1); // -1 = unanswered
+let flagged = new Array(50).fill(false);
+let timerInterval = null;
+let timeRemaining = 3600; // 60 minutes in seconds
+
+// ===== DOM REFS =====
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultsScreen = document.getElementById('resultsScreen');
+const questionCard = document.getElementById('questionCard');
+const navGrid = document.getElementById('navGrid');
+const timerDisplay = document.getElementById('timerDisplay');
+const timerPill = document.getElementById('timerPill');
+const answeredCount = document.getElementById('answeredCount');
+const progressBar = document.getElementById('progressBar');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const flagBtn = document.getElementById('flagBtn');
+const toastEl = document.getElementById('toast');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalMsg = document.getElementById('modalMsg');
+
+// ===== NAV GRID =====
+function buildNavGrid() {
+  navGrid.innerHTML = '';
+  for (let i = 0; i < 50; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.textContent = i + 1;
+    btn.setAttribute('aria-label', `Go to question ${i + 1}`);
+    btn.addEventListener('click', () => goToQuestion(i));
+    navGrid.appendChild(btn);
+  }
+  updateNavGrid();
+}
+
+function updateNavGrid() {
+  const btns = navGrid.querySelectorAll('.nav-btn');
+  btns.forEach((btn, i) => {
+    btn.className = 'nav-btn';
+    if (i === currentQ) btn.classList.add('current');
+    else if (answers[i] !== -1) btn.classList.add('answered');
+    if (flagged[i]) btn.classList.add('flagged');
+  });
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  const q = questions[currentQ];
+  const catLabel = q.category === 'js' ? 'JavaScript' : q.category === 'html' ? 'HTML' : 'CSS';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  let html = `
+    <div class="q-top">
+      <span class="q-badge ${q.category}"><i class="fas fa-${q.category === 'js' ? 'js' : q.category === 'html' ? 'code' : 'palette'}"></i> ${catLabel}</span>
+      <span class="q-number">Question ${currentQ + 1} of 50</span>
+    </div>
+    <div class="q-text">${q.question}</div>
+  `;
+
+  if (q.code) {
+    html += `<div class="q-code">${q.code}</div>`;
+  }
+
+  html += `<div class="options">`;
+  q.options.forEach((opt, i) => {
+    const selected = answers[currentQ] === i ? ' selected' : '';
+    html += `
+      <button class="option-btn${selected}" onclick="selectOption(${i})" aria-label="Option ${letters[i]}: ${opt}">
+        <span class="option-letter">${letters[i]}</span>
+        <span>${opt}</span>
+      </button>
+    `;
+  });
+  html += `</div>`;
+
+  questionCard.innerHTML = html;
+
+  // Update controls
+  prevBtn.style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+  nextBtn.innerHTML = currentQ === 49
+    ? 'Finish <i class="fas fa-check"></i>'
+    : 'Next <i class="fas fa-chevron-right"></i>';
+
+  // Flag button
+  flagBtn.className = flagged[currentQ] ? 'btn btn-flag flagged' : 'btn btn-flag';
+  flagBtn.innerHTML = flagged[currentQ]
+    ? '<i class="fas fa-flag"></i> Flagged'
+    : '<i class="fas fa-flag"></i> Flag';
+
+  // Update stats
+  const ansCount = answers.filter(a => a !== -1).length;
+  answeredCount.textContent = ansCount;
+  progressBar.style.width = `${(ansCount / 50) * 100}%`;
+
+  updateNavGrid();
+
+  // Re-trigger animation
+  questionCard.style.animation = 'none';
+  questionCard.offsetHeight; // force reflow
+  questionCard.style.animation = '';
+}
+
+// ===== INTERACTIONS =====
+function selectOption(index) {
+  answers[currentQ] = index;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  if (currentQ < 49) {
+    currentQ++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    confirmSubmit();
+  }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function goToQuestion(i) {
+  currentQ = i;
+  renderQuestion();
+}
+
+function toggleFlag() {
+  flagged[currentQ] = !flagged[currentQ];
+  renderQuestion();
+  showToast(flagged[currentQ]
+    ? '<i class="fas fa-flag" style="color:var(--warn)"></i> Question flagged'
+    : '<i class="fas fa-flag"></i> Flag removed');
+}
+
+// ===== TIMER =====
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      timeRemaining = 0;
+      showToast('<i class="fas fa-hourglass-end" style="color:var(--danger)"></i> Time is up!');
+      setTimeout(submitQuiz, 1000);
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const min = Math.floor(timeRemaining / 60);
+  const sec = timeRemaining % 60;
+  timerDisplay.textContent = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+
+  // Visual urgency
+  timerPill.classList.remove('warning', 'danger');
+  if (timeRemaining <= 60) {
+    timerPill.classList.add('danger');
+  } else if (timeRemaining <= 300) {
+    timerPill.classList.add('warning');
+  }
+}
+
+// ===== START QUIZ =====
+function startQuiz() {
+  startScreen.classList.remove('active');
+  quizScreen.classList.add('active');
+  buildNavGrid();
+  renderQuestion();
+  startTimer();
+}
+
+// ===== SUBMIT =====
+function confirmSubmit() {
+  const ansCount = answers.filter(a => a !== -1).length;
+  modalMsg.innerHTML = `You have answered <strong>${ansCount}</strong> out of 50 questions. Unanswered questions will be marked as incorrect. Are you sure?`;
+  modalOverlay.classList.add('active');
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('active');
+}
+
+function submitQuiz() {
+  closeModal();
+  clearInterval(timerInterval);
+  quizScreen.classList.remove('active');
+  resultsScreen.classList.add('active');
+  renderResults();
+}
+
+// ===== RESULTS =====
+function renderResults() {
+  let correct = 0;
+  const catScores = { js: { total: 0, correct: 0 }, html: { total: 0, correct: 0 }, css: { total: 0, correct: 0 } };
+
+  answers.forEach((ans, i) => {
+    const q = questions[i];
+    catScores[q.category].total++;
+    if (ans === q.answer) {
+      correct++;
+      catScores[q.category].correct++;
+    }
+  });
+
+  // Score ring animation
+  const ringFill = document.getElementById('ringFill');
+  const circumference = 2 * Math.PI * 68; // ~427.26
+  const offset = circumference - (correct / 50) * circumference;
+  setTimeout(() => {
+    ringFill.style.strokeDashoffset = offset;
+  }, 100);
+
+  // Animate score number
+  const scoreBig = document.getElementById('scoreBig');
+  animateNumber(scoreBig, 0, correct, 1200);
+
+  // Title based on score
+  const pct = correct / 50;
+  const resultsTitle = document.getElementById('resultsTitle');
+  const resultsSub = document.getElementById('resultsSub');
+  if (pct >= 0.9) {
+    resultsTitle.textContent = 'Outstanding!';
+    resultsSub.textContent = 'You have exceptional frontend knowledge.';
+    ringFill.style.stroke = 'var(--accent)';
+  } else if (pct >= 0.7) {
+    resultsTitle.textContent = 'Great Job!';
+    resultsSub.textContent = 'You have solid frontend skills. Keep pushing!';
+    ringFill.style.stroke = 'var(--accent)';
+  } else if (pct >= 0.5) {
+    resultsTitle.textContent = 'Not Bad!';
+    resultsSub.textContent = 'You know the basics well. Review the topics you missed.';
+    ringFill.style.stroke = 'var(--warn)';
+  } else {
+    resultsTitle.textContent = 'Keep Learning!';
+    resultsSub.textContent = 'There is room to grow. Study the fundamentals and try again.';
+    ringFill.style.stroke = 'var(--danger)';
+  }
+
+  // Category breakdown
+  const catBreakdown = document.getElementById('catBreakdown');
+  catBreakdown.innerHTML = '';
+  const catNames = { js: 'JavaScript', html: 'HTML', css: 'CSS' };
+  for (const cat of ['js', 'html', 'css']) {
+    const s = catScores[cat];
+    const pctCat = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+    catBreakdown.innerHTML += `
+      <div class="cat-card">
+        <div class="cat-card-head">
+          <span class="cat-label ${cat}">${catNames[cat]}</span>
+          <span class="cat-score">${s.correct}/${s.total}</span>
+        </div>
+        <div class="cat-bar">
+          <div class="cat-bar-fill ${cat}" style="width:0%"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Animate cat bars
+  setTimeout(() => {
+    const fills = catBreakdown.querySelectorAll('.cat-bar-fill');
+    ['js', 'html', 'css'].forEach((cat, i) => {
+      const s = catScores[cat];
+      const pctCat = s.total > 0 ? (s.correct / s.total) * 100 : 0;
+      fills[i].style.width = pctCat + '%';
+    });
+  }, 200);
+
+  // Review list
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  questions.forEach((q, i) => {
+    const isCorrect = answers[i] === q.answer;
+    const yourAnsText = answers[i] === -1 ? 'No answer' : `${letters[answers[i]]}. ${q.options[answers[i]]}`;
+    const correctAnsText = `${letters[q.answer]}. ${q.options[q.answer]}`;
+    const matchClass = isCorrect ? 'match' : '';
+
+    reviewList.innerHTML += `
+      <div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+        <div class="review-q"><strong>Q${i + 1}.</strong> ${q.question}</div>
+        <div class="review-ans">
+          Your answer: <span class="your-ans ${matchClass}">${yourAnsText}</span><br>
+          Correct answer: <span class="correct-ans">${correctAnsText}</span>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function animateNumber(el, from, to, duration) {
+  const start = performance.now();
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+function toggleReview() {
+  const list = document.getElementById('reviewList');
+  const chevron = document.getElementById('reviewChevron');
+  list.classList.toggle('open');
+  chevron.style.transform = list.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  toastEl.innerHTML = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+// ===== RESTART =====
+function restartQuiz() {
+  currentQ = 0;
+  answers = new Array(50).fill(-1);
+  flagged = new Array(50).fill(false);
+  timeRemaining = 3600;
+  updateTimerDisplay();
+  resultsScreen.classList.remove('active');
+  startScreen.classList.add('active');
+
+  // Reset ring
+  document.getElementById('ringFill').style.strokeDashoffset = '427.26';
+}
+
+// ===== KEYBOARD NAV =====
+document.addEventListener('keydown', (e) => {
+  if (!quizScreen.classList.contains('active')) return;
+  if (e.key === 'ArrowRight' || e.key === 'n') nextQuestion();
+  else if (e.key === 'ArrowLeft' || e.key === 'p') prevQuestion();
+  else if (e.key === '1') selectOption(0);
+  else if (e.key === '2') selectOption(1);
+  else if (e.key === '3') selectOption(2);
+  else if (e.key === '4') selectOption(3);
+  else if (e.key === 'f') toggleFlag();
+});
+
+// Close modal on overlay click
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+</script>
+</body>
+</html>
